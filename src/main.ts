@@ -56,7 +56,7 @@ async function run(): Promise<void> {
         console.log('envValue: ', baseEnvValue)
   
         if (!baseEnvValue) {
-          core.setFailed(`${outRepository} ${branch} 环境变量不存在`)
+          core.setFailed(`${outRepository} 环境配置不存在（查询环境：${envLookupBranch}，部署 ref：${branch}）`)
           return
         }
 

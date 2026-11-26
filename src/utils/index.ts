@@ -503,15 +503,14 @@ const REPOSITORY_ENV_MAP = {
     },
     [RepositoryEnum.HIRING_SCOUT]: {
       // Node app; env is baked per-ACTIVE at build time by the Dockerfile (--build-arg ACTIVE), so no ENV_FILE here.
-      // push main -> dev (getEnvValueByBranch falls back to dev for unknown branches); publish Release -> prod.
-      dev: {
-        NAME: 'hiring-scout-dev',
-        ACTIVE: 'dev',
-        PORT: 5000,
-        OUT_PORT: 13015,
-        // Extra `docker run` args, injected as ${{ env.RUN_ARGS }}. Empty for now; fill to tune deploy without touching CI.
-        RUN_ARGS: ''
-      },
+      // DEV is inactive. Keep the previous configuration for future use.
+      // dev: {
+      //   NAME: 'hiring-scout-dev',
+      //   ACTIVE: 'dev',
+      //   PORT: 5000,
+      //   OUT_PORT: 13015,
+      //   RUN_ARGS: ''
+      // },
       prod: {
         NAME: 'hiring-scout',
         ACTIVE: 'prod',
@@ -578,7 +577,8 @@ const REPOSITORY_ENV_MAP = {
         NAME: 'seechange-studio',
         ACTIVE: 'prod',
         PORT: 8080,
-        OUT_PORT: 18788
+        OUT_PORT: 18788,
+        RUN_ARGS: '-m 1024m --memory-swap 1024m'
       }
     }
   }
@@ -627,14 +627,12 @@ export function resolveProdEnvBranchFromReleaseTag(topTagName: string): string {
 }
 
 export const getEnvValueByBranch = (repository: string, branch: string): any => {
-  const envValueMap =
-    REPOSITORY_ENV_MAP[repository as keyof typeof REPOSITORY_ENV_MAP] || null
-  if (!envValueMap) {
+  if (!Object.prototype.hasOwnProperty.call(REPOSITORY_ENV_MAP, repository)) {
     return null
   }
-  const envValue = envValueMap?.[branch as keyof typeof envValueMap] || envValueMap.dev
-  if (!envValue) {
+  const envValueMap = REPOSITORY_ENV_MAP[repository as keyof typeof REPOSITORY_ENV_MAP]
+  if (!Object.prototype.hasOwnProperty.call(envValueMap, branch)) {
     return null
   }
-  return envValue
+  return envValueMap[branch as keyof typeof envValueMap]
 }

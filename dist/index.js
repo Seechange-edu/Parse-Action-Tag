@@ -93,7 +93,7 @@ function run() {
                     (0, utils_1.getEnvValueByBranch)(outRepository, envLookupBranch);
                 console.log('envValue: ', baseEnvValue);
                 if (!baseEnvValue) {
-                    core.setFailed(`${outRepository} ${branch} 环境变量不存在`);
+                    core.setFailed(`${outRepository} 环境配置不存在（查询环境：${envLookupBranch}，部署 ref：${branch}）`);
                     return;
                 }
                 // `extra` 合并进 envValue，parse 端会一并导出为环境变量，不需要再加一个字段。
@@ -691,15 +691,14 @@ const REPOSITORY_ENV_MAP = {
     },
     [RepositoryEnum.HIRING_SCOUT]: {
         // Node app; env is baked per-ACTIVE at build time by the Dockerfile (--build-arg ACTIVE), so no ENV_FILE here.
-        // push main -> dev (getEnvValueByBranch falls back to dev for unknown branches); publish Release -> prod.
-        dev: {
-            NAME: 'hiring-scout-dev',
-            ACTIVE: 'dev',
-            PORT: 5000,
-            OUT_PORT: 13015,
-            // Extra `docker run` args, injected as ${{ env.RUN_ARGS }}. Empty for now; fill to tune deploy without touching CI.
-            RUN_ARGS: ''
-        },
+        // DEV is inactive. Keep the previous configuration for future use.
+        // dev: {
+        //   NAME: 'hiring-scout-dev',
+        //   ACTIVE: 'dev',
+        //   PORT: 5000,
+        //   OUT_PORT: 13015,
+        //   RUN_ARGS: ''
+        // },
         prod: {
             NAME: 'hiring-scout',
             ACTIVE: 'prod',
@@ -766,7 +765,8 @@ const REPOSITORY_ENV_MAP = {
             NAME: 'seechange-studio',
             ACTIVE: 'prod',
             PORT: 8080,
-            OUT_PORT: 18788
+            OUT_PORT: 18788,
+            RUN_ARGS: '-m 1024m --memory-swap 1024m'
         }
     }
 };
@@ -813,15 +813,14 @@ function resolveProdEnvBranchFromReleaseTag(topTagName) {
     return 'prod';
 }
 const getEnvValueByBranch = (repository, branch) => {
-    const envValueMap = REPOSITORY_ENV_MAP[repository] || null;
-    if (!envValueMap) {
+    if (!Object.prototype.hasOwnProperty.call(REPOSITORY_ENV_MAP, repository)) {
         return null;
     }
-    const envValue = (envValueMap === null || envValueMap === void 0 ? void 0 : envValueMap[branch]) || envValueMap.dev;
-    if (!envValue) {
+    const envValueMap = REPOSITORY_ENV_MAP[repository];
+    if (!Object.prototype.hasOwnProperty.call(envValueMap, branch)) {
         return null;
     }
-    return envValue;
+    return envValueMap[branch];
 };
 exports.getEnvValueByBranch = getEnvValueByBranch;
 
