@@ -315,6 +315,7 @@ var DeployServer;
 (function (DeployServer) {
     DeployServer["HkDev"] = "hk-dev";
     DeployServer["HkProd"] = "hk-prod";
+    DeployServer["HkProdV2"] = "hk-prod-v2";
     DeployServer["SgDev"] = "sg-dev";
     DeployServer["SgProd"] = "sg-prod";
 })(DeployServer || (DeployServer = {}));
@@ -326,6 +327,7 @@ var TargetPlatform;
 const DEPLOY_SERVERS = {
     [DeployServer.HkDev]: { host: '18.167.40.28', platform: TargetPlatform.Amd64 },
     [DeployServer.HkProd]: { host: '18.167.190.55', platform: TargetPlatform.Amd64 },
+    [DeployServer.HkProdV2]: { host: '95.40.224.192', platform: TargetPlatform.Arm64 },
     [DeployServer.SgDev]: { host: '47.130.85.119', platform: TargetPlatform.Amd64 },
     [DeployServer.SgProd]: { host: '47.128.210.229', platform: TargetPlatform.Amd64 }
 };

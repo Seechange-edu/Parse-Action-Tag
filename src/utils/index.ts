@@ -111,6 +111,7 @@ enum RepositoryEnum {
 enum DeployServer {
   HkDev = 'hk-dev',
   HkProd = 'hk-prod',
+  HkProdV2 = 'hk-prod-v2',
   SgDev = 'sg-dev',
   SgProd = 'sg-prod'
 }
@@ -123,6 +124,7 @@ enum TargetPlatform {
 const DEPLOY_SERVERS: Record<DeployServer, { host: string; platform: TargetPlatform }> = {
   [DeployServer.HkDev]: { host: '18.167.40.28', platform: TargetPlatform.Amd64 },
   [DeployServer.HkProd]: { host: '18.167.190.55', platform: TargetPlatform.Amd64 },
+  [DeployServer.HkProdV2]: { host: '95.40.224.192', platform: TargetPlatform.Arm64 },
   [DeployServer.SgDev]: { host: '47.130.85.119', platform: TargetPlatform.Amd64 },
   [DeployServer.SgProd]: { host: '47.128.210.229', platform: TargetPlatform.Amd64 }
 }
