@@ -4,6 +4,7 @@ import {
   formatTime,
   getBranchByHead,
   getBranchByTag,
+  getDeployServer,
   getEnvPathByBranch,
   getEnvValueByBranch,
   getTagUrl,
@@ -50,15 +51,18 @@ async function run(): Promise<void> {
           ? resolveProdEnvBranchFromReleaseTag(topTagName)
           : branch
 
-        const baseEnvValue =
+        const route =
           getEnvValueByBranch(topRepositoryName, envLookupBranch) ||
           getEnvValueByBranch(outRepository, envLookupBranch)
-        console.log('envValue: ', baseEnvValue)
-  
-        if (!baseEnvValue) {
+        console.log('envValue: ', route)
+
+        if (!route) {
           core.setFailed(`${outRepository} 环境配置不存在（查询环境：${envLookupBranch}，部署 ref：${branch}）`)
           return
         }
+
+        const {SERVER: server, ...baseEnvValue} = route
+        const deployServer = getDeployServer(server)
 
         // `extra` 合并进 envValue，parse 端会一并导出为环境变量，不需要再加一个字段。
         // 用途是把「本次改了什么」告诉部署方，例如只改前端时不必重启后端。
@@ -87,7 +91,8 @@ async function run(): Promise<void> {
           pushRef: getEnvPathByBranch(envLookupBranch),
           pusherName,
           envValue,
-          remoteHost,
+          remoteHost: deployServer?.host ?? remoteHost,
+          targetPlatform: deployServer?.platform,
           teamsWebhook
         }
         console.log('tagName: ', tagName)
