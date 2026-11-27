@@ -1,13 +1,17 @@
 import * as core from '@actions/core'
 import * as github from '@actions/github'
 import {
+  DeploymentMode,
   formatTime,
+  getArm64SmokeBaseTag,
+  getArm64SmokeServer,
   getBranchByHead,
   getBranchByTag,
   getDeployServer,
   getEnvPathByBranch,
   getEnvValueByBranch,
   getTagUrl,
+  isArm64SmokeTag,
   resolveProdEnvBranchFromReleaseTag
 } from './utils'
 import {pushBranchToTagCommit, resolveBranchFromTopTag} from './topTagPush'
@@ -29,6 +33,7 @@ async function run(): Promise<void> {
     const type: string = core.getInput('type')
     const remoteHost: string = core.getInput('remoteHost')
     const extra: string = core.getInput('extra')
+    const allowArm64Smoke = core.getInput('arm64Smoke') === 'true'
 
     if (type === 'stringify') {
         // tagName wins over the ref. 部署方用 branch 做镜像 tag、checkout 的 ref
@@ -47,8 +52,14 @@ async function run(): Promise<void> {
         const tagUrl = getTagUrl(topRepository || full_name)
         const timesTamp = formatTime(new Date(), '{yy}-{mm}-{dd}-{h}-{i}-{s}')
 
-        const envLookupBranch = topTagName
-          ? resolveProdEnvBranchFromReleaseTag(topTagName)
+        const productionTag = topTagName.trim()
+        const arm64Smoke = isArm64SmokeTag(outRepository, productionTag)
+        if (arm64Smoke && (github.context.eventName !== 'workflow_dispatch' || !allowArm64Smoke)) {
+          core.setFailed('ARM64 smoke tags require an updated manual Production workflow.')
+          return
+        }
+        const envLookupBranch = productionTag
+          ? resolveProdEnvBranchFromReleaseTag(arm64Smoke ? getArm64SmokeBaseTag(productionTag) : productionTag)
           : branch
 
         const route =
@@ -62,7 +73,7 @@ async function run(): Promise<void> {
         }
 
         const {SERVER: server, ...baseEnvValue} = route
-        const deployServer = getDeployServer(server)
+        const deployServer = arm64Smoke ? getArm64SmokeServer() : getDeployServer(server)
 
         // `extra` 合并进 envValue，parse 端会一并导出为环境变量，不需要再加一个字段。
         // 用途是把「本次改了什么」告诉部署方，例如只改前端时不必重启后端。
@@ -93,6 +104,7 @@ async function run(): Promise<void> {
           envValue,
           remoteHost: deployServer?.host ?? remoteHost,
           targetPlatform: deployServer?.platform,
+          deploymentMode: arm64Smoke ? DeploymentMode.Arm64Smoke : undefined,
           teamsWebhook
         }
         console.log('tagName: ', tagName)

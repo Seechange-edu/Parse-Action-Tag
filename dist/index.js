@@ -83,6 +83,7 @@ function run() {
             const type = core.getInput('type');
             const remoteHost = core.getInput('remoteHost');
             const extra = core.getInput('extra');
+            const allowArm64Smoke = core.getInput('arm64Smoke') === 'true';
             if (type === 'stringify') {
                 // tagName wins over the ref. 部署方用 branch 做镜像 tag、checkout 的 ref
                 // 和读 release notes 的目标，所以传了 tagName 就必须用它。PROD 现在由
@@ -98,8 +99,14 @@ function run() {
                 console.log('topRepository: ', topRepository);
                 const tagUrl = (0, utils_1.getTagUrl)(topRepository || full_name);
                 const timesTamp = (0, utils_1.formatTime)(new Date(), '{yy}-{mm}-{dd}-{h}-{i}-{s}');
-                const envLookupBranch = topTagName
-                    ? (0, utils_1.resolveProdEnvBranchFromReleaseTag)(topTagName)
+                const productionTag = topTagName.trim();
+                const arm64Smoke = (0, utils_1.isArm64SmokeTag)(outRepository, productionTag);
+                if (arm64Smoke && (github.context.eventName !== 'workflow_dispatch' || !allowArm64Smoke)) {
+                    core.setFailed('ARM64 smoke tags require an updated manual Production workflow.');
+                    return;
+                }
+                const envLookupBranch = productionTag
+                    ? (0, utils_1.resolveProdEnvBranchFromReleaseTag)(arm64Smoke ? (0, utils_1.getArm64SmokeBaseTag)(productionTag) : productionTag)
                     : branch;
                 const route = (0, utils_1.getEnvValueByBranch)(topRepositoryName, envLookupBranch) ||
                     (0, utils_1.getEnvValueByBranch)(outRepository, envLookupBranch);
@@ -109,7 +116,7 @@ function run() {
                     return;
                 }
                 const { SERVER: server } = route, baseEnvValue = __rest(route, ["SERVER"]);
-                const deployServer = (0, utils_1.getDeployServer)(server);
+                const deployServer = arm64Smoke ? (0, utils_1.getArm64SmokeServer)() : (0, utils_1.getDeployServer)(server);
                 // `extra` 合并进 envValue，parse 端会一并导出为环境变量，不需要再加一个字段。
                 // 用途是把「本次改了什么」告诉部署方，例如只改前端时不必重启后端。
                 let envValue = baseEnvValue;
@@ -140,6 +147,7 @@ function run() {
                     envValue,
                     remoteHost: (_a = deployServer === null || deployServer === void 0 ? void 0 : deployServer.host) !== null && _a !== void 0 ? _a : remoteHost,
                     targetPlatform: deployServer === null || deployServer === void 0 ? void 0 : deployServer.platform,
+                    deploymentMode: arm64Smoke ? utils_1.DeploymentMode.Arm64Smoke : undefined,
                     teamsWebhook
                 };
                 console.log('tagName: ', tagName);
@@ -203,7 +211,7 @@ run();
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable github/array-foreach */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.getEnvValueByBranch = exports.getDeployServer = exports.formatTime = exports.getTagUrl = exports.getEnvPathByBranch = exports.getSyncBranch = exports.getBranchByTag = exports.getBranchByHead = void 0;
+exports.getEnvValueByBranch = exports.getArm64SmokeServer = exports.getDeployServer = exports.DeploymentMode = exports.getArm64SmokeBaseTag = exports.isArm64SmokeTag = exports.formatTime = exports.getTagUrl = exports.getEnvPathByBranch = exports.getSyncBranch = exports.getBranchByTag = exports.getBranchByHead = void 0;
 exports.resolveProdEnvBranchFromReleaseTag = resolveProdEnvBranchFromReleaseTag;
 const getBranchByHead = (ref) => {
     if (ref.includes('refs/heads/')) {
@@ -324,6 +332,21 @@ var TargetPlatform;
     TargetPlatform["Amd64"] = "linux/amd64";
     TargetPlatform["Arm64"] = "linux/arm64";
 })(TargetPlatform || (TargetPlatform = {}));
+const ARM64_SMOKE_SUFFIX = '-arm64';
+const ARM64_SMOKE_REPOSITORIES = new Set([
+    RepositoryEnum.CMS_FRONTEND,
+    RepositoryEnum.CMS_BACKEND,
+    RepositoryEnum.EVENT_FRONTEND,
+    RepositoryEnum.EVENT_BACKEND
+]);
+const isArm64SmokeTag = (repository, tag) => ARM64_SMOKE_REPOSITORIES.has(repository) && tag.endsWith(ARM64_SMOKE_SUFFIX);
+exports.isArm64SmokeTag = isArm64SmokeTag;
+const getArm64SmokeBaseTag = (tag) => tag.slice(0, -ARM64_SMOKE_SUFFIX.length);
+exports.getArm64SmokeBaseTag = getArm64SmokeBaseTag;
+var DeploymentMode;
+(function (DeploymentMode) {
+    DeploymentMode["Arm64Smoke"] = "arm64-smoke";
+})(DeploymentMode || (exports.DeploymentMode = DeploymentMode = {}));
 const DEPLOY_SERVERS = {
     [DeployServer.HkDev]: { host: '18.167.40.28', platform: TargetPlatform.Amd64 },
     [DeployServer.HkProd]: { host: '18.167.190.55', platform: TargetPlatform.Amd64 },
@@ -333,6 +356,8 @@ const DEPLOY_SERVERS = {
 };
 const getDeployServer = (server) => server === undefined ? undefined : DEPLOY_SERVERS[server];
 exports.getDeployServer = getDeployServer;
+const getArm64SmokeServer = () => DEPLOY_SERVERS[DeployServer.HkProdV2];
+exports.getArm64SmokeServer = getArm64SmokeServer;
 const REPOSITORY_ENV_MAP = {
     [RepositoryEnum.CMS_FRONTEND]: {
         dev: {

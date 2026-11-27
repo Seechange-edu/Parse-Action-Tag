@@ -121,6 +121,23 @@ enum TargetPlatform {
   Arm64 = 'linux/arm64'
 }
 
+const ARM64_SMOKE_SUFFIX = '-arm64'
+const ARM64_SMOKE_REPOSITORIES = new Set<string>([
+  RepositoryEnum.CMS_FRONTEND,
+  RepositoryEnum.CMS_BACKEND,
+  RepositoryEnum.EVENT_FRONTEND,
+  RepositoryEnum.EVENT_BACKEND
+])
+
+export const isArm64SmokeTag = (repository: string, tag: string) =>
+  ARM64_SMOKE_REPOSITORIES.has(repository) && tag.endsWith(ARM64_SMOKE_SUFFIX)
+
+export const getArm64SmokeBaseTag = (tag: string) => tag.slice(0, -ARM64_SMOKE_SUFFIX.length)
+
+export enum DeploymentMode {
+  Arm64Smoke = 'arm64-smoke'
+}
+
 const DEPLOY_SERVERS: Record<DeployServer, { host: string; platform: TargetPlatform }> = {
   [DeployServer.HkDev]: { host: '18.167.40.28', platform: TargetPlatform.Amd64 },
   [DeployServer.HkProd]: { host: '18.167.190.55', platform: TargetPlatform.Amd64 },
@@ -131,6 +148,8 @@ const DEPLOY_SERVERS: Record<DeployServer, { host: string; platform: TargetPlatf
 
 export const getDeployServer = (server: DeployServer | undefined) =>
   server === undefined ? undefined : DEPLOY_SERVERS[server]
+
+export const getArm64SmokeServer = () => DEPLOY_SERVERS[DeployServer.HkProdV2]
 
 const REPOSITORY_ENV_MAP = {
     [RepositoryEnum.CMS_FRONTEND]: {
