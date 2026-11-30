@@ -334,8 +334,6 @@ var TargetPlatform;
 })(TargetPlatform || (TargetPlatform = {}));
 const ARM64_SMOKE_SUFFIX = '-arm64';
 const ARM64_SMOKE_REPOSITORIES = new Set([
-    RepositoryEnum.CMS_FRONTEND,
-    RepositoryEnum.CMS_BACKEND,
     RepositoryEnum.EVENT_FRONTEND,
     RepositoryEnum.EVENT_BACKEND
 ]);
@@ -377,7 +375,7 @@ const REPOSITORY_ENV_MAP = {
             OUT_PORT: 3003
         },
         prod: {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'cms',
             ACTIVE: 'prod',
             PORT: 3000,
@@ -404,7 +402,7 @@ const REPOSITORY_ENV_MAP = {
             RUN_ARGS: '-m 2048m -e SPRING_PROFILES_ACTIVE=uat -v /home/forge/uat-cms-api.seechange-edu.com/logs:/app/logs'
         },
         prod: {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'cms-api',
             ACTIVE: 'prod',
             PORT: 9003,
