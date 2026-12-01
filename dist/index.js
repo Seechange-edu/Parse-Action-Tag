@@ -333,10 +333,7 @@ var TargetPlatform;
     TargetPlatform["Arm64"] = "linux/arm64";
 })(TargetPlatform || (TargetPlatform = {}));
 const ARM64_SMOKE_SUFFIX = '-arm64';
-const ARM64_SMOKE_REPOSITORIES = new Set([
-    RepositoryEnum.EVENT_FRONTEND,
-    RepositoryEnum.EVENT_BACKEND
-]);
+const ARM64_SMOKE_REPOSITORIES = new Set();
 const isArm64SmokeTag = (repository, tag) => ARM64_SMOKE_REPOSITORIES.has(repository) && tag.endsWith(ARM64_SMOKE_SUFFIX);
 exports.isArm64SmokeTag = isArm64SmokeTag;
 const getArm64SmokeBaseTag = (tag) => tag.slice(0, -ARM64_SMOKE_SUFFIX.length);
@@ -493,7 +490,7 @@ const REPOSITORY_ENV_MAP = {
             RUN_ARGS: '-m 1024m -e SPRING_PROFILES_ACTIVE=uat -v /home/forge/uat-event-api.seechange-edu.com/logs:/app/logs'
         },
         prod: {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'event-api',
             ACTIVE: 'prod',
             PORT: 9002,
@@ -519,7 +516,7 @@ const REPOSITORY_ENV_MAP = {
             OUT_PORT: 3002
         },
         prod: {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'scmun',
             ACTIVE: 'prod',
             PORT: 3000,
@@ -528,7 +525,7 @@ const REPOSITORY_ENV_MAP = {
         // prod 变体：ECR 路径走 PUSHREF（prod-* 都归到 prod），镜像 tag 用发版 tag（BRANCH），
         // 即 prod:aimcup-v1.0.0——版本号可见。容器名/端口用 NAME/OUT_PORT 区分。
         'prod-aimcup': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'aimcup-prod',
             ACTIVE: 'aimcup-prod',
             PORT: 3000,
@@ -536,7 +533,7 @@ const REPOSITORY_ENV_MAP = {
             ENV_FILE: 'prod-aimcup.env'
         },
         'prod-oxford': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'oxford-prod',
             ACTIVE: 'oxford-prod',
             PORT: 3000,
@@ -544,7 +541,7 @@ const REPOSITORY_ENV_MAP = {
             ENV_FILE: 'prod-oxford.env'
         },
         'prod-ipdc': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'ipdc-prod',
             ACTIVE: 'ipdc-prod',
             PORT: 3000,
@@ -552,7 +549,7 @@ const REPOSITORY_ENV_MAP = {
             ENV_FILE: 'prod-ipdc.env'
         },
         'prod-ipdc-judge': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'ipdc-judge-prod',
             ACTIVE: 'ipdc-judge-prod',
             PORT: 3000,
@@ -561,7 +558,7 @@ const REPOSITORY_ENV_MAP = {
         },
         // 发版 tag 如 school-v2.2.6 → prod-school，镜像 prod:school-v2.2.6（解析见 resolveProdEnvBranchFromReleaseTag）
         'prod-school': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'scmun-school',
             ACTIVE: 'scmun-school',
             PORT: 3000,
@@ -570,7 +567,7 @@ const REPOSITORY_ENV_MAP = {
         },
         // 发版 tag 如 shanghai-debate-v1.0.0 → prod-shanghai-debate，镜像 prod:shanghai-debate-v1.0.0
         'prod-shanghai-debate': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'shanghai-debate-prod',
             ACTIVE: 'shanghai-debate-prod',
             PORT: 3000,
@@ -578,7 +575,7 @@ const REPOSITORY_ENV_MAP = {
             ENV_FILE: 'prod-shanghai-debate.env'
         },
         'prod-sunday-sparring': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'sunday-sparring-prod',
             ACTIVE: 'sunday-sparring-prod',
             PORT: 3000,
@@ -586,7 +583,7 @@ const REPOSITORY_ENV_MAP = {
             ENV_FILE: 'prod-sunday-sparring.env'
         },
         'prod-general-register': {
-            SERVER: DeployServer.HkProd,
+            SERVER: DeployServer.HkProdV2,
             NAME: 'general-register-prod',
             ACTIVE: 'general-register-prod',
             PORT: 3000,
