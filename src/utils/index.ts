@@ -664,16 +664,22 @@ const REPOSITORY_ENV_MAP = {
       }
     },
     [RepositoryEnum.SEECHANGE_STUDIO]: {
-      // A published release resolves to this entry. The default branch is not
-      // a deploy environment. Host port 18788 is free on hk-prod.
-      // If a dev environment is added, use DeployServer.HkDev.
+      dev: {
+        SERVER: DeployServer.HkDev,
+        NAME: 'seechange-studio-dev',
+        ACTIVE: 'dev',
+        PORT: 8080,
+        OUT_PORT: 18788,
+        RUN_ARGS: '-m 1024m --memory-swap 1024m -e APP_PROFILE=dev'
+      },
+      // A published release resolves to this entry.
       prod: {
         SERVER: DeployServer.HkProd,
         NAME: 'seechange-studio',
         ACTIVE: 'prod',
         PORT: 8080,
         OUT_PORT: 18788,
-        RUN_ARGS: '-m 1024m --memory-swap 1024m'
+        RUN_ARGS: '-m 1024m --memory-swap 1024m -e APP_PROFILE=prod'
       }
     }
   }
