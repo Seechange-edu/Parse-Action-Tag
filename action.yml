@@ -18,10 +18,6 @@ inputs:
   tagName:
     required: false
     description: "top 仓库（repository）上的 tag 名；有 GitHub Release 时从 body 解析分支，否则需为 {仓库}/{分支}/{时间戳}、附注 tag(JSON) 或配合 tagBranch"
-  deploymentId:
-    required: false
-    description: "Optional stringify-only identifier appended to the deployment Release tag. Use the source run ID and attempt to distinguish concurrent requests."
-    default: ""
   tagBranch:
     required: false
     description: "当 tag 仅有 git 标记、无 Release 且无法从 tag 名/附注解析时，指定要更新到该 tag 提交的分支名（如 main、master、prod）"
@@ -41,11 +37,6 @@ inputs:
     required: false
     description: "构建后产物存放路径"
     default: ""
-outputs:
-  deployment_repository:
-    description: "Owner and repository where stringify created the deployment Release."
-  deployment_release_tag:
-    description: "Exact tag of the deployment Release confirmed by GitHub in stringify mode."
 runs:
   using: "node12"
   main: "dist/index.js"

@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "main": "lib/main.js",
   "scripts": {
-    "build": "tsc && ncc build",
-    "test": "tsc && node --test tests/deployment-release.test.cjs"
+    "build": "tsc && ncc build"
   },
   "repository": {
     "type": "git",
