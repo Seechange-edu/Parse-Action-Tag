@@ -70,9 +70,11 @@ const axios_1 = __importDefault(__nccwpck_require__(3053));
 // debug is only output if you set the secret `ACTIONS_STEP_DEBUG` to true
 const ref = github.context.ref;
 const pushPayload = github.context.payload;
+console.log('github-----', github);
+console.log('github.context', github.context);
 function run() {
     return __awaiter(this, void 0, void 0, function* () {
-        var _a, _b;
+        var _a;
         try {
             const topRepository = core.getInput('repository');
             const githubToken = core.getInput('githubToken');
@@ -87,21 +89,16 @@ function run() {
                 // 和读 release notes 的目标，所以传了 tagName 就必须用它。PROD 现在由
                 // repository_dispatch 触发（ref 是 refs/heads/dev），靠 ref 推断会把
                 // 镜像打成 prod:dev、并且读不到 release notes。
-                const deploymentId = core.getInput('deploymentId');
-                if (deploymentId && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(deploymentId)) {
-                    core.setFailed('deploymentId must be 1-64 characters, start with a letter or digit, and contain only letters, digits, hyphens, or underscores.');
-                    return;
-                }
                 const branchFromRef = (0, utils_1.getBranchByHead)(ref) || (0, utils_1.getBranchByTag)(ref);
                 const branch = topTagName.trim() || branchFromRef;
                 const { repository, pusher } = pushPayload || {};
                 const { full_name } = repository || {};
                 const { name: pusherName } = pusher || {};
                 const [, outRepository] = full_name.split('/');
-                const deploymentRepository = topRepository || full_name;
-                const [, topRepositoryName] = deploymentRepository.split('/');
-                const tagUrl = (0, utils_1.getTagUrl)(deploymentRepository);
-                const timestamp = (0, utils_1.formatTime)(new Date(), '{yy}-{mm}-{dd}-{h}-{i}-{s}');
+                const [, topRepositoryName] = topRepository.split('/');
+                console.log('topRepository: ', topRepository);
+                const tagUrl = (0, utils_1.getTagUrl)(topRepository || full_name);
+                const timesTamp = (0, utils_1.formatTime)(new Date(), '{yy}-{mm}-{dd}-{h}-{i}-{s}');
                 const productionTag = topTagName.trim();
                 const arm64Smoke = (0, utils_1.isArm64SmokeTag)(outRepository, productionTag);
                 if (arm64Smoke && (github.context.eventName !== 'workflow_dispatch' || !allowArm64Smoke)) {
@@ -113,6 +110,7 @@ function run() {
                     : branch;
                 const route = (0, utils_1.getEnvValueByBranch)(topRepositoryName, envLookupBranch) ||
                     (0, utils_1.getEnvValueByBranch)(outRepository, envLookupBranch);
+                console.log('envValue: ', route);
                 if (!route) {
                     core.setFailed(`${outRepository} 环境配置不存在（查询环境：${envLookupBranch}，部署 ref：${branch}）`);
                     return;
@@ -133,15 +131,14 @@ function run() {
                             return;
                         }
                     }
-                    catch (_c) {
-                        // Invalid metadata should not silently fall back to the default route.
-                        core.setFailed('extra must be valid JSON.');
+                    catch (e) {
+                        // 静默忽略会让部署方拿到错误的默认值，那比直接失败更难查。
+                        core.setFailed(`extra 不是合法 JSON: ${extra}`);
                         return;
                     }
                 }
-                // Preserve the existing tag format unless the caller opts in to correlation.
-                const dispatchSuffix = deploymentId ? `${timestamp}-${deploymentId}` : timestamp;
-                const tagName = `${outRepository}/${branch}/${dispatchSuffix}`;
+                console.log('envValue (merged): ', envValue);
+                const tagName = `${outRepository}/${branch}/${timesTamp}`;
                 const tagMessage = {
                     branch,
                     repository: outRepository,
@@ -153,6 +150,10 @@ function run() {
                     deploymentMode: arm64Smoke ? utils_1.DeploymentMode.Arm64Smoke : undefined,
                     teamsWebhook
                 };
+                console.log('tagName: ', tagName);
+                console.log('tagUrl: ', tagUrl);
+                console.log('tagMessage: ', tagMessage);
+                console.log('githubToken:***** ', `Bearer ${githubToken}`);
                 const ret = yield (0, axios_1.default)({
                     method: 'POST',
                     headers: {
@@ -166,20 +167,21 @@ function run() {
                         body: JSON.stringify(tagMessage)
                     }
                 });
-                const releaseTag = (_b = ret.data) === null || _b === void 0 ? void 0 : _b.tag_name;
-                if (releaseTag !== tagName) {
-                    throw new Error('GitHub did not confirm the requested deployment Release tag.');
-                }
-                core.setOutput('deployment_repository', deploymentRepository);
-                core.setOutput('deployment_release_tag', releaseTag);
-                core.info(`Created deployment Release ${releaseTag} in ${deploymentRepository}.`);
+                console.log('ret------: ', ret.data);
             }
             if (type === 'parse') {
                 const { release } = pushPayload || {};
                 const { body } = release || {};
                 const tagInfo = JSON.parse(body);
-                const { branch: tagBranch, repository: tagRepository, pushRef, envValue, remoteHost, teamsWebhook } = tagInfo || {};
-                core.info(`Parsed deployment Release for ${tagRepository}@${tagBranch}.`);
+                console.log('tagInfo: ', tagInfo);
+                const { branch: tagBranch, repository: tagRepository, pusherName, pushRef, envValue, remoteHost, teamsWebhook } = tagInfo || {};
+                console.log('Branch----', tagBranch);
+                console.log('repository----', tagRepository);
+                console.log('pusherName----', pusherName);
+                console.log('pushRef----', pushRef);
+                console.log('envValue---- ', JSON.stringify(envValue));
+                console.log('remoteHost----', remoteHost);
+                console.log('teamsWebhook----', teamsWebhook);
                 core.exportVariable('BRANCH', tagBranch);
                 core.exportVariable('REPOSITORY', tagRepository);
                 core.exportVariable('PUSHREF', pushRef);
