@@ -318,6 +318,7 @@ var RepositoryEnum;
     RepositoryEnum["HIRING_SCOUT"] = "hiring-scout";
     RepositoryEnum["API_METER"] = "api-meter";
     RepositoryEnum["SEECHANGE_STUDIO"] = "seechange-studio";
+    RepositoryEnum["COMPANY_BRAIN"] = "company-brain";
 })(RepositoryEnum || (RepositoryEnum = {}));
 var DeployServer;
 (function (DeployServer) {
@@ -887,6 +888,23 @@ const REPOSITORY_ENV_MAP = {
             PORT: 8080,
             OUT_PORT: 18788,
             RUN_ARGS: '-m 1024m --memory-swap 1024m -e APP_PROFILE=prod'
+        }
+    },
+    [RepositoryEnum.COMPANY_BRAIN]: {
+        // DEV is inactive. Reserve 13017 on HkDev if enabled later.
+        // dev: {
+        //   SERVER: DeployServer.HkDev,
+        //   NAME: 'company-brain-dev',
+        //   ACTIVE: 'dev',
+        //   PORT: 3000,
+        //   OUT_PORT: 13017
+        // },
+        prod: {
+            SERVER: DeployServer.HkProd,
+            NAME: 'company-brain',
+            ACTIVE: 'prod',
+            PORT: 3000,
+            OUT_PORT: 3017
         }
     }
 };
@@ -3018,7 +3036,7 @@ const Context = __importStar(__nccwpck_require__(9944));
 const Utils = __importStar(__nccwpck_require__(7276));
 // octokit + plugins
 const core_1 = __nccwpck_require__(7590);
-const plugin_rest_endpoint_methods_1 = __nccwpck_require__(3261);
+const plugin_rest_endpoint_methods_1 = __nccwpck_require__(3656);
 const plugin_paginate_rest_1 = __nccwpck_require__(1571);
 exports.context = new Context.Context();
 const baseUrl = Utils.getApiBaseUrl();
@@ -5591,7 +5609,7 @@ paginateRest.VERSION = VERSION;
 
 /***/ }),
 
-/***/ 3261:
+/***/ 3656:
 /***/ ((module) => {
 
 "use strict";
