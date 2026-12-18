@@ -318,7 +318,7 @@ var RepositoryEnum;
     RepositoryEnum["HIRING_SCOUT"] = "hiring-scout";
     RepositoryEnum["API_METER"] = "api-meter";
     RepositoryEnum["SEECHANGE_STUDIO"] = "seechange-studio";
-    RepositoryEnum["COMPANY_BRAIN"] = "company-brain";
+    RepositoryEnum["SEECHANGE_HUB"] = "seechange-hub";
 })(RepositoryEnum || (RepositoryEnum = {}));
 var DeployServer;
 (function (DeployServer) {
@@ -890,18 +890,18 @@ const REPOSITORY_ENV_MAP = {
             RUN_ARGS: '-m 1024m --memory-swap 1024m -e APP_PROFILE=prod'
         }
     },
-    [RepositoryEnum.COMPANY_BRAIN]: {
+    [RepositoryEnum.SEECHANGE_HUB]: {
         // DEV is inactive. Reserve 13017 on HkDev if enabled later.
         // dev: {
         //   SERVER: DeployServer.HkDev,
-        //   NAME: 'company-brain-dev',
+        //   NAME: 'seechange-hub-dev',
         //   ACTIVE: 'dev',
         //   PORT: 3000,
         //   OUT_PORT: 13017
         // },
         prod: {
             SERVER: DeployServer.HkProd,
-            NAME: 'company-brain',
+            NAME: 'seechange-hub',
             ACTIVE: 'prod',
             PORT: 3000,
             OUT_PORT: 3017
